@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Performance & Salary Filter Challenge</title>
+</head>
+<body>
+    <script>
+        const employees = [
+    { id: 1, name: "Ahead", department: "Sales", salary: 5000, experience: 5, performance: 4.7, inactive: false },
+    { id: 2, name: "Saved", department: "Marketing", salary: 2000, experience: 3, performance: 4.1, inactive: false },
+    { id: 3, name: "Omen", department: "IT", salary: 12500, experience: 6, performance: 4.8, inactive: false },
+    { id: 4, name: "Lalla", department: "Sales", salary: 7000, experience: 2, performance: 3.9, inactive: false },
+    { id: 5, name: "MostFat", department: "IT", salary: 10000, experience: 5, performance: 4.9, inactive: false },
+    { id: 6, name: "Hobd", department: "HR", salary: 6000, experience: 4, performance: 4.3, inactive: false },
+    { id: 7, name: "Unldo", department: "Marketing", salary: 10200, experience: 7, performance: 4.6, inactive: false },
+    { id: 8, name: "Mwan", department: "HR", salary: 8000, experience: 5, performance: 4.5, inactive: false }
+];
+
+// دالة لعرض النتائج
+function displayResults(title, data) {
+    console.log(`\n${title}`);
+    console.log("=".repeat(50));
+    
+    if (Array.isArray(data)) {
+        if (data.length === 0) {
+            console.log("لا توجد نتائج");
+        } else {
+            data.forEach(item => {
+                if (typeof item === 'object') {
+                    if (item.newSalary) {
+                        console.log(`- ${item.name} | ${item.department} | ${item.salary}ج → ${item.newSalary}ج`);
+                    } else {
+                        console.log(`- ${item.name} | ${item.department} | ${item.salary}ج | أداء: ${item.performance}`);
+                    }
+                } else {
+                    console.log(`- ${item}`);
+                }
+            });
+        }
+    } else {
+        console.log(data);
+    }
+}
+
+// 1️⃣ الموظفين النشيطين فقط (inactive = false)
+const activeEmployees = employees.filter(employee => !employee.inactive);
+displayResults("1️⃣ الموظفين النشطين فقط", activeEmployees);
+
+// 2️⃣ الموظفين ذوي الأداء العالي (performance >= 4.5)
+const highPerformers = employees.filter(employee => 
+    !employee.inactive && employee.performance >= 4.5
+);
+displayResults("2️⃣ الموظفين ذوي الأداء العالي (4.5+)", highPerformers);
+
+// 3️⃣ متوسط رواتب الموظفين النشطين ذوي الأداء العالي
+const averageSalary = highPerformers.reduce((total, employee, index, array) => {
+    total += employee.salary;
+    return index === array.length - 1 ? Math.round(total / array.length) : total;
+}, 0);
+displayResults("3️⃣ متوسط رواتب الموظفين النشطين ذوي الأداء العالي", `المتوسط: ${averageSalary} جنيه`);
+
+// 4️⃣ أسماء الموظفين + القسم + مرتبهم بعد زيادة 10%
+const employeesWithRaise = employees
+    .filter(employee => !employee.inactive)
+    .map(employee => ({
+        name: employee.name,
+        department: employee.department,
+        salary: employee.salary,
+        newSalary: Math.round(employee.salary * 1.1)
+    }));
+displayResults("4️⃣ الموظفين بعد زيادة 10% في الرواتب", employeesWithRaise);
+
+// 5️⃣ الموظف الأعلى أداءً في الشركة
+const highestPerformer = employees.find(employee => 
+    employee.performance === Math.max(...employees.map(emp => emp.performance))
+);
+displayResults("5️⃣ الموظف الأعلى أداءً في الشركة", [highestPerformer]);
+
+// إحصائيات إضافية
+console.log("\n📊 إحصائيات عامة:");
+console.log("=".repeat(30));
+console.log(`إجمالي الموظفين: ${employees.length}`);
+console.log(`الموظفين النشطين: ${activeEmployees.length}`);
+console.log(`الموظفين ذوي الأداء العالي: ${highPerformers.length}`);
+console.log(`إجمالي كتلة الرواتب: ${employees.reduce((sum, emp) => sum + emp.salary, 0)} جنيه`);
+console.log(`متوسط الرواتب العام: ${Math.round(employees.reduce((sum, emp) => sum + emp.salary, 0) / employees.length)} جنيه`);
+    </script>
+</body>
+</html>
